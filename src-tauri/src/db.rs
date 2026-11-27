@@ -59,6 +59,8 @@ pub struct Lesson {
     pub video_path: String,
     pub last_position: f64,
     pub favorited: bool,
+    /// The file was not found the last time the course was rescanned.
+    pub missing: bool,
 }
 
 #[derive(Debug, Serialize, Clone)]
@@ -175,7 +177,8 @@ pub fn init_db(app_data_dir: &Path) -> SqlResult<Connection> {
             completed INTEGER NOT NULL DEFAULT 0,
             is_last_watched INTEGER NOT NULL DEFAULT 0,
             duration INTEGER NOT NULL DEFAULT 0,
-            last_position REAL NOT NULL DEFAULT 0
+            last_position REAL NOT NULL DEFAULT 0,
+            missing INTEGER NOT NULL DEFAULT 0
         );
 
         CREATE TABLE IF NOT EXISTS subtitles (
@@ -259,6 +262,11 @@ pub fn init_db(app_data_dir: &Path) -> SqlResult<Connection> {
     // Migrations for existing databases
     let _ = conn.execute_batch(
         "ALTER TABLE lessons ADD COLUMN last_position REAL NOT NULL DEFAULT 0;",
+    );
+
+    // Rescan flag: lesson whose file disappeared from the source folder
+    let _ = conn.execute_batch(
+        "ALTER TABLE lessons ADD COLUMN missing INTEGER NOT NULL DEFAULT 0;",
     );
 
     // Source type (local folder vs Google Drive) for existing databases
@@ -497,7 +505,8 @@ pub fn get_course_detail(conn: &Connection, course_id: i64) -> SqlResult<Option<
 
     let mut lesson_stmt = conn.prepare(
         "SELECT l.id, l.title, l.video_path, l.duration, l.completed, l.is_last_watched, l.last_position,
-                (SELECT COUNT(*) > 0 FROM favorites f WHERE f.lesson_id = l.id) as favorited
+                (SELECT COUNT(*) > 0 FROM favorites f WHERE f.lesson_id = l.id) as favorited,
+                l.missing
          FROM lessons l WHERE l.section_id = ?1 ORDER BY l.sort_order",
     )?;
 
@@ -518,6 +527,7 @@ pub fn get_course_detail(conn: &Connection, course_id: i64) -> SqlResult<Option<
                     is_last_watched: row.get::<_, i32>(5)? != 0,
                     last_position: row.get(6)?,
                     favorited: row.get::<_, i32>(7)? != 0,
+                    missing: row.get::<_, i32>(8)? != 0,
                 })
             }) {
                 Ok(rows) => rows.filter_map(|r| r.ok()).collect(),

@@ -4,6 +4,7 @@ import {
   CheckCircleIcon as CheckCircle,
   CaretDownIcon as CaretDown,
   HeartIcon as Heart,
+  WarningIcon as Warning,
 } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { EASE } from "@/lib/constants";
@@ -141,6 +142,15 @@ export function SectionAccordion({
                     >
                       {lesson.title}
                     </span>
+                    {lesson.missing && (
+                      <span
+                        className="inline-flex shrink-0 items-center gap-1 rounded-full bg-secondary px-1.5 py-0.5 font-sans text-[11px] text-muted-foreground"
+                        title="This file was not found the last time the course folder was checked"
+                      >
+                        <Warning className="size-3" />
+                        File missing
+                      </span>
+                    )}
                     {!lesson.favorited && lesson.duration > 0 && (
                       <span className="shrink-0 font-sans text-xs text-muted-foreground tabular-nums transition-opacity group-hover:opacity-0 group-focus-within:opacity-0">
                         {formatDuration(lesson.duration)}

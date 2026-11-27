@@ -9,7 +9,7 @@ vi.mock("@tauri-apps/api/core", () => ({ invoke, convertFileSrc: (path: string, 
 vi.mock("@/lib/posthog", () => ({ reportError: vi.fn() }));
 vi.mock("@/lib/store", () => ({ getSubtitleVtt: vi.fn() }));
 vi.mock("@/lib/drive", () => ({ driveAuthStatus: vi.fn(), driveConnect: vi.fn(), driveCredentialsStatus: vi.fn() }));
-const lesson = (id: number): Lesson => ({ id, title: "TS", videoPath: `/Users/test/Desktop/Cours été #1/lesson ${id}.TS`, duration: 4, completed: false, isLastWatched: false, lastPosition: 2.25, favorited: true });
+const lesson = (id: number): Lesson => ({ id, title: "TS", videoPath: `/Users/test/Desktop/Cours été #1/lesson ${id}.TS`, duration: 4, completed: false, isLastWatched: false, lastPosition: 2.25, favorited: true, missing: false });
 function deferred() {
   let resolve!: (value: string) => void;
   let reject!: (reason: string) => void;

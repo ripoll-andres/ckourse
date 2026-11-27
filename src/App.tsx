@@ -17,6 +17,31 @@ import {
   useStartupUpdateCheck,
 } from "@/hooks/useUpdater";
 import { UpdateBanner } from "@/components/UpdateBanner";
+import { toast } from "sonner";
+import { checkAllCoursesForUpdates, summarizeRescan } from "@/lib/courseUpdates";
+
+/** A few seconds after launch, look for new or removed lessons in every course folder. */
+function useStartupCourseCheck() {
+  useEffect(() => {
+    const t = setTimeout(() => {
+      checkAllCoursesForUpdates().then((found) => {
+        if (!found.length) return;
+        toast.info(
+          found.length === 1
+            ? `"${found[0].title}" changed on disk`
+            : `${found.length} course folders changed`,
+          {
+            description:
+              found.length === 1
+                ? `${summarizeRescan(found[0].preview)}. Open the course to review.`
+                : found.map((f) => `${f.title}: ${summarizeRescan(f.preview)}`).join(" · "),
+          },
+        );
+      });
+    }, 4000);
+    return () => clearTimeout(t);
+  }, []);
+}
 
 function routeKey(pathname: string, search: string): string {
   if (pathname.startsWith("/course/")) {
@@ -103,6 +128,7 @@ function App() {
   const settingsCtx = useSettingsProvider();
   const updaterCtx = useUpdaterProvider();
   useStartupUpdateCheck(updaterCtx);
+  useStartupCourseCheck();
 
   return (
     <SettingsContext.Provider value={settingsCtx}>

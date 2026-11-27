@@ -16,6 +16,7 @@ import type { CourseCategory, Course } from "@/types";
 import { getCustomCategories, addCustomCategory, deleteCustomCategory } from "@/lib/store";
 import { CourseColorPicker } from "@/components/ui/course-color-picker";
 import { CourseCover } from "@/components/dashboard/CourseCover";
+import { CourseRescanCard } from "@/components/course-detail/CourseRescanCard";
 
 const builtinCategories: { value: CourseCategory; label: string }[] = [
   { value: "frontend", label: "Frontend" },
@@ -30,6 +31,7 @@ interface CourseEditPanelProps {
   course: Course;
   onSave: (title: string, author: string, accentColor: string, category: string) => Promise<void>;
   onResetProgress: () => Promise<void>;
+  onRescanApplied: () => Promise<void>;
   onDelete: () => Promise<void>;
   onBack: () => void;
   className?: string;
@@ -39,6 +41,7 @@ export function CourseEditPanel({
   course,
   onSave,
   onResetProgress,
+  onRescanApplied,
   onDelete,
   onBack,
   className,
@@ -230,6 +233,8 @@ export function CourseEditPanel({
           <h3 className="font-heading text-[17px] font-semibold text-foreground">
             Progress and data
           </h3>
+
+          <CourseRescanCard courseId={course.id} onApplied={onRescanApplied} />
 
           <div className="rounded-2xl border border-border bg-card shadow-card p-4">
             <div className="flex items-start gap-3">

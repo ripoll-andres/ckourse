@@ -39,6 +39,8 @@ export interface Lesson {
   videoPath: string;
   lastPosition: number;
   favorited: boolean;
+  /** The file was not found the last time the course was rescanned. */
+  missing: boolean;
 }
 
 export interface Resource {
@@ -108,4 +110,23 @@ export interface FavoriteLesson {
   courseTitle: string;
   accentColor: string;
   createdAt: string;
+}
+
+export interface RescanItem {
+  section: string;
+  title: string;
+}
+
+/** What a rescan of the course's source folder would change. */
+export interface RescanPreview {
+  courseId: number;
+  added: RescanItem[];
+  removed: RescanItem[];
+  restored: RescanItem[];
+  relinked: RescanItem[];
+  moved: RescanItem[];
+  newSections: string[];
+  unchanged: number;
+  hasChanges: boolean;
+  parsed: import("./parser").ParsedCourse;
 }

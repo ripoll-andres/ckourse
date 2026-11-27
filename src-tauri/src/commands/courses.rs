@@ -2,6 +2,55 @@ use std::path::Path;
 
 use crate::db::{self, DbState, SaveCourseInput};
 use crate::parser;
+use crate::rescan;
+
+/// Re-read a course's source folder with the import parser. The lock is not
+/// held across the network walk.
+async fn parse_course_source(
+    state: &tauri::State<'_, DbState>,
+    course_id: i64,
+) -> Result<parser::ParsedCourse, String> {
+    let (title, folder_path) = {
+        let conn = state.conn.lock().map_err(|e| e.to_string())?;
+        let course = db::get_course_by_id(&conn, course_id)
+            .map_err(|e| e.to_string())?
+            .ok_or_else(|| "Course not found".to_string())?;
+        (course.title, course.folder_path)
+    };
+    if let Some(folder_id) = folder_path.strip_prefix("gdrive:") {
+        crate::google::parse_drive_folder(folder_id.to_string(), title).await
+    } else if folder_path.starts_with(crate::remote::URI_PREFIX) {
+        let (server_id, path) = crate::remote::split_uri(&folder_path)
+            .ok_or_else(|| "Invalid server path".to_string())?;
+        crate::remote::parse_remote_folder(&server_id, &path, &title).await
+    } else {
+        tauri::async_runtime::spawn_blocking(move || parser::parse_folder(Path::new(&folder_path)))
+            .await
+            .map_err(|e| e.to_string())?
+    }
+}
+
+/// Compare the course with its source folder as it is now. Changes nothing.
+#[tauri::command]
+pub async fn rescan_course_preview(
+    state: tauri::State<'_, DbState>,
+    course_id: i64,
+) -> Result<rescan::RescanPreview, String> {
+    let parsed = parse_course_source(&state, course_id).await?;
+    let conn = state.conn.lock().map_err(|e| e.to_string())?;
+    rescan::preview(&conn, course_id, parsed).map_err(|e| e.to_string())
+}
+
+/// Merge the parse returned by `rescan_course_preview` into the course.
+#[tauri::command]
+pub async fn rescan_course_apply(
+    state: tauri::State<'_, DbState>,
+    course_id: i64,
+    parsed: parser::ParsedCourse,
+) -> Result<(), String> {
+    let conn = state.conn.lock().map_err(|e| e.to_string())?;
+    rescan::apply(&conn, course_id, &parsed).map_err(|e| e.to_string())
+}
 
 #[tauri::command]
 pub async fn parse_course_folder(folder_path: String) -> Result<parser::ParsedCourse, String> {

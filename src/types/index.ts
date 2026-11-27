@@ -12,6 +12,8 @@ export type {
   NoteWithCourse,
   FavoriteLesson,
   SearchResult,
+  RescanItem,
+  RescanPreview,
 } from "./course";
 
 export type {

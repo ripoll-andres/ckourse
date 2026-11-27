@@ -6,6 +6,7 @@ mod parser;
 mod playback;
 mod remote;
 mod remote_protocol;
+mod rescan;
 mod stream_cache;
 mod subtitle;
 mod video_protocol;
@@ -60,6 +61,8 @@ pub fn run() {
             playback::cancel_local_video_preparation,
             commands::parse_course_folder,
             commands::import_course,
+            commands::rescan_course_preview,
+            commands::rescan_course_apply,
             commands::get_courses,
             commands::get_course,
             commands::get_course_detail,

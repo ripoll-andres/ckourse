@@ -12,6 +12,7 @@ import type {
   ProgressData,
   LibraryStats,
   SearchResult,
+  RescanPreview,
 } from "@/types";
 
 // The sidebar and the page under it often ask for the same data in the same tick;
@@ -66,6 +67,19 @@ export async function updateCourse(
 
 export async function resetCourseProgress(courseId: number): Promise<void> {
   return invoke("reset_course_progress", { courseId });
+}
+
+/** Re-read the course's source folder and compare. Changes nothing. */
+export async function rescanCoursePreview(courseId: number): Promise<RescanPreview> {
+  return invoke<RescanPreview>("rescan_course_preview", { courseId });
+}
+
+/** Merge a preview's parse into the course, keeping progress and notes. */
+export async function rescanCourseApply(
+  courseId: number,
+  parsed: RescanPreview["parsed"],
+): Promise<void> {
+  return invoke("rescan_course_apply", { courseId, parsed });
 }
 
 export async function deleteCourse(courseId: number): Promise<void> {

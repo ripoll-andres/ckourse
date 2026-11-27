@@ -32,6 +32,7 @@ import { formatDuration } from "@/lib/format";
 import type { Note, Course, CourseDetail as CourseDetailData, Lesson, Resource, Subtitle } from "@/types";
 import { useSettings } from "@/hooks/useSettings";
 import { routeTitles } from "@/components/app-shell/constants";
+import { summarizeRescan, useCourseUpdate } from "@/lib/courseUpdates";
 import {
   getCourse,
   getCourseDetail,
@@ -168,6 +169,7 @@ export function CourseDetail({ className }: CourseDetailProps) {
           await resetCourseProgress(course.id);
           await reload();
         }}
+        onRescanApplied={reload}
         onDelete={async () => {
           await deleteCourse(course.id);
           navigate(fromParam);
@@ -226,6 +228,7 @@ function CourseDetailInner({
   className?: string;
 }) {
   const { settings, loaded: settingsLoaded } = useSettings();
+  const pendingUpdate = useCourseUpdate(course.id);
   const allLessons = courseData.sections.flatMap((s) => s.lessons);
 
   const requestedLesson = initialLessonId
@@ -713,6 +716,18 @@ function CourseDetailInner({
               </Button>
             </div>
           </div>
+
+          {pendingUpdate && (
+            <div className="mb-4 flex items-center gap-3 rounded-xl border border-border bg-card px-4 py-2.5 shadow-card">
+              <p className="min-w-0 flex-1 truncate font-sans text-xs text-foreground">
+                <span className="font-medium">The course folder changed:</span>{" "}
+                <span className="text-muted-foreground">{summarizeRescan(pendingUpdate)}</span>
+              </p>
+              <Button variant="outline" size="sm" onClick={onEdit}>
+                Review
+              </Button>
+            </div>
+          )}
 
           <VideoPlayer
             ref={videoPlayerRef}
